@@ -828,22 +828,27 @@ export default {
 
 .app {
   min-height: 100vh;
-  background: #f7f8fa;
+  background: #f5f7fb;
+  color: #172033;
 }
 
 
 /* BARRA SUPERIOR */
 
 .topbar {
-  height: 70px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 72px;
   background: white;
-  border-bottom: 1px solid #222;
+  border-bottom: 1px solid #e5e9f2;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  padding: 0 25px;
+  padding: 0 30px;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.04);
 }
 
 .top-left {
@@ -852,25 +857,34 @@ export default {
 }
 
 .icon-button {
-  border: 1px solid #222;
-  background: white;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
 
   width: 40px;
   height: 40px;
 
-  border-radius: 7px;
+  border-radius: 10px;
 
   cursor: pointer;
   font-size: 18px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.icon-button:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
 }
 
 .top-title {
-  font-size: 20px;
-  font-weight: 600;
+  color: #172033;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .user {
-  border: 1px solid #222;
+  border: 2px solid #e0e7ff;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -905,9 +919,9 @@ export default {
   min-width: 150px;
   padding: 8px;
   background: white;
-  border: 1px solid #222;
-  border-radius: 7px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e9f2;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
   z-index: 10;
 }
 
@@ -1159,44 +1173,53 @@ export default {
 
 .layout {
   display: flex;
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - 72px);
 }
 
 
 /* SIDEBAR */
 
 .sidebar {
-  width: 250px;
+  width: 264px;
   background: white;
-  border-right: 1px solid #222;
+  border-right: 1px solid #e5e9f2;
 
-  padding: 30px 22px;
+  padding: 28px 20px;
 
   flex-shrink: 0;
 }
 
 .filtro {
-  margin-bottom: 25px;
+  margin-bottom: 22px;
 }
 
 .filtro label {
   display: block;
 
-  font-size: 18px;
-  margin-bottom: 9px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
 }
 
 .filtro select {
   width: 100%;
 
-  padding: 12px;
+  padding: 11px 12px;
 
-  border: 1px solid #222;
-  border-radius: 5px;
+  border: 1px solid #dbe2ed;
+  border-radius: 9px;
 
   background: white;
 
+  color: #334155;
   font-size: 14px;
+}
+
+.filtro select:focus {
+  border-color: #6366f1;
+  outline: 3px solid rgba(99, 102, 241, 0.12);
 }
 
 
@@ -1207,44 +1230,50 @@ export default {
 /* NAVEGACIÓN */
 
 .navegacion {
-  margin-top: 35px;
+  margin-top: 30px;
 
   display: flex;
   flex-direction: column;
+  gap: 5px;
 }
 
 .navegacion button {
   border: none;
 
-  background: white;
+  background: transparent;
 
   text-align: left;
 
-  padding: 14px 10px;
+  padding: 12px 13px;
 
-  font-size: 16px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
 
   cursor: pointer;
 
-  border-radius: 6px;
+  border-radius: 9px;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .navegacion button:hover,
 .navegacion .activo {
-  background: #e9eff8;
+  background: #eef2ff;
+  color: #4338ca;
 }
 
 
 /* REFERENCIA */
 
 .referencia {
-  margin-top: 120px;
+  margin-top: 48px;
 
   display: flex;
   flex-direction: column;
 
-  gap: 15px;
+  gap: 12px;
 
+  color: #64748b;
   font-size: 12px;
 }
 
@@ -1260,7 +1289,8 @@ export default {
 
   display: inline-block;
 
-  border: 1px solid #555;
+  border: 1px solid rgba(71, 85, 105, 0.12);
+  border-radius: 5px;
 }
 
 .color.naranja {
@@ -1281,7 +1311,8 @@ export default {
 .contenido {
   flex: 1;
 
-  padding: 30px;
+  min-width: 0;
+  padding: 32px clamp(20px, 3vw, 42px);
 
   overflow-x: auto;
 }
@@ -1292,9 +1323,12 @@ export default {
 .calendario h1 {
   text-align: center;
 
-  font-size: 24px;
+  color: #172033;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 
-  margin: 0 0 20px;
+  margin: 0 0 22px;
 }
 
 .tabla-calendario {
@@ -1303,53 +1337,68 @@ export default {
   grid-template-columns:
     120px repeat(5, minmax(100px, 1fr));
 
-  border: 1px solid #222;
+  overflow: hidden;
+  border: 1px solid #e1e7f0;
+  border-radius: 13px;
+  background: white;
 
   min-width: 700px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .cabecera-calendario,
 .semana,
 .celda {
-  min-height: 55px;
+  min-height: 58px;
 
-  border-right: 1px solid #222;
-  border-bottom: 1px solid #222;
+  border-right: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf0f5;
 
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.cabecera-calendario {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .semana {
+  background: #fbfcfe;
+  color: #64748b;
   font-size: 13px;
+  font-weight: 600;
 }
 
 .celda.naranja {
-  background: #ffd9bd;
+  background: #fff1e8;
 }
 
 .celda.azul {
-  background: #ccd9f5;
+  background: #eaf1ff;
 }
 
 .celda.verde {
-  background: #c9e9d0;
+  background: #e8f7ed;
 }
 
 
 /* ESTUDIANTES */
 
 .zona-estudiantes {
-  margin-top: 35px;
+  margin-top: 38px;
 }
 
 .estado-tutorias {
-  margin-top: 25px;
-  padding: 20px;
+  margin-top: 24px;
+  padding: 22px;
   border: 1px solid #dfe5f0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: white;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035);
 }
 
 .estado-tutorias-cabecera {
@@ -1361,6 +1410,7 @@ export default {
 
 .estado-tutorias h3 {
   margin: 0;
+  color: #172033;
   font-size: 18px;
 }
 
@@ -1376,10 +1426,15 @@ export default {
 
 .boton-recargar {
   padding: 8px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  background: white;
+  border: 1px solid #dbe2ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
   cursor: pointer;
+}
+
+.boton-recargar:hover:not(:disabled) {
+  background: #f8fafc;
 }
 
 .boton-recargar:disabled {
@@ -1448,6 +1503,7 @@ export default {
 .titulo-seccion h2 {
   margin: 0;
 
+  color: #172033;
   font-size: 25px;
 }
 
@@ -1463,15 +1519,24 @@ export default {
 .boton-tutoria {
   padding: 12px 20px;
 
-  border: 1px solid #222;
+  border: 0;
 
-  background: #dce7f8;
+  background: #4f46e5;
+  color: white;
 
-  border-radius: 6px;
+  border-radius: 9px;
 
   cursor: pointer;
 
   font-weight: bold;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.18);
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.boton-tutoria:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+  box-shadow: 0 9px 18px rgba(79, 70, 229, 0.24);
 }
 
 
@@ -1482,7 +1547,9 @@ export default {
 
   inset: 0;
 
-  background: rgba(0, 0, 0, 0.35);
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
 
   display: flex;
 
@@ -1496,39 +1563,138 @@ export default {
 .modal {
   position: relative;
 
-  width: 600px;
-  max-width: 90%;
+  width: min(760px, 100%);
+  max-width: 100%;
 
   max-height: 90vh;
+  max-height: 90dvh;
 
   overflow-y: auto;
 
   background: white;
 
-  border: 1px solid #222;
+  border: 1px solid rgba(226, 232, 240, 0.9);
 
-  border-radius: 10px;
+  border-radius: 18px;
 
-  padding: 25px;
+  padding: 24px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+}
+
+.modal :deep(.enviar) {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .cerrar {
   position: absolute;
 
-  right: 15px;
-  top: 15px;
+  right: 16px;
+  top: 16px;
 
-  border: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e8f0;
 
-  background: transparent;
+  border-radius: 9px;
+  background: #fff;
+  color: #64748b;
 
   font-size: 20px;
 
   cursor: pointer;
 }
 
+.cerrar:hover {
+  background: #f1f5f9;
+}
+
 
 @media (max-width: 650px) {
+  .topbar {
+    padding: 0 14px;
+  }
+
+  .top-title {
+    font-size: 15px;
+    text-align: center;
+  }
+
+  .top-left {
+    gap: 7px;
+  }
+
+  .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid #e5e9f2;
+  }
+
+  .filtro {
+    margin: 0;
+  }
+
+  .navegacion {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    margin: 0;
+  }
+
+  .navegacion button {
+    flex: 1;
+  }
+
+  .referencia {
+    display: none;
+  }
+
+  .contenido {
+    padding: 22px 15px;
+  }
+
+  .titulo-seccion {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .boton-tutoria {
+    width: 100%;
+  }
+
+  .estado-tutorias {
+    padding: 17px;
+  }
+
+  .estado-tutorias-cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tutoria-item {
+    align-items: flex-start;
+  }
+
+  .modal {
+    padding: 20px 14px;
+    border-radius: 15px;
+  }
+
   .perfil-modal {
     padding: 24px 18px;
   }

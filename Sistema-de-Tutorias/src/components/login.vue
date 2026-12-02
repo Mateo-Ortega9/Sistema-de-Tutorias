@@ -1,11 +1,18 @@
 <template>
   <div class="login-container">
     <div class="login-box">
+      <div class="login-brand">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <div class="brand-copy">
+          <strong>PROA</strong>
+          <span>Sistema de Tutorías</span>
+        </div>
+      </div>
 
       <h1>Iniciar sesión</h1>
 
       <p class="subtitle">
-        Sistema de Tutorías PROA
+        Ingresá con tu cuenta institucional
       </p>
 
       <!-- Tipo de usuario -->
@@ -175,77 +182,140 @@ const irRecuperar = () => router.push("/recuperar");
 
 <style scoped>
 .login-container {
+  width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f2f4f7;
-  padding: 20px;
+  padding: clamp(16px, 4vh, 36px) clamp(14px, 4vw, 32px);
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(129, 140, 248, 0.23), transparent 32%),
+    radial-gradient(ellipse at 85% 85%, rgba(56, 189, 248, 0.19), transparent 30%),
+    linear-gradient(145deg, #f8fafc 5%, #eef2ff 55%, #f5faff);
 }
 
 .login-box {
   width: 100%;
-  max-width: 400px;
+  max-width: 440px;
   background: white;
-  padding: 35px;
-  border-radius: 15px;
-  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+  padding: clamp(26px, 4vw, 42px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(30, 41, 59, 0.13);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin-bottom: 30px;
+}
+
+.brand-mark {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4f46e5, #818cf8);
+  color: white;
+  font-size: 21px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.23);
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: #172033;
+  line-height: 1.3;
+}
+
+.brand-copy strong {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+.brand-copy span {
+  color: #64748b;
+  font-size: 12px;
 }
 
 h1 {
   text-align: center;
   margin: 0 0 8px;
-  color: #222;
+  color: #172033;
+  font-size: 30px;
+  letter-spacing: -0.04em;
 }
 
 .subtitle {
   text-align: center;
-  color: #777;
-  margin-bottom: 30px;
+  color: #64748b;
+  margin: 0 0 28px;
+  font-size: 14px;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 20px;
+  margin-bottom: 19px;
 }
 
 .input-group label {
   margin-bottom: 7px;
-  font-weight: bold;
-  color: #333;
+  font-size: 14px;
+  font-weight: 650;
+  color: #334155;
 }
 
 .input-group input,
 .input-group select {
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #dbe2ed;
+  border-radius: 10px;
   font-size: 15px;
-  outline: none;
-  box-sizing: border-box;
   background: white;
+  color: #172033;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .input-group input:focus,
 .input-group select:focus {
-  border-color: #4f46e5;
+  border-color: #6366f1;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.13);
 }
 
 button[type="submit"] {
   width: 100%;
-  padding: 13px;
+  margin-top: 3px;
+  padding: 14px;
   border: none;
-  border-radius: 8px;
-  background: #4f46e5;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
   color: white;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.2);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 button[type="submit"]:hover {
-  background: #3730a3;
+  transform: translateY(-1px);
+  box-shadow: 0 11px 22px rgba(79, 70, 229, 0.28);
+}
+
+button[type="submit"]:focus-visible,
+.forgot-button:focus-visible,
+.link-button:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.35);
+  outline-offset: 3px;
 }
 
 /* Recuperar contraseña */
@@ -255,7 +325,7 @@ button[type="submit"]:hover {
   margin: 18px auto 0;
   border: none;
   background: none;
-  color: #4f46e5;
+  color: #5146d8;
   cursor: pointer;
   font-size: 14px;
 }
@@ -268,14 +338,16 @@ button[type="submit"]:hover {
 
 .register-text {
   text-align: center;
-  margin-top: 20px;
-  color: #666;
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #eef0f5;
+  color: #64748b;
 }
 
 .link-button {
   border: none;
   background: none;
-  color: #4f46e5;
+  color: #5146d8;
   font-weight: bold;
   cursor: pointer;
   font-size: inherit;
@@ -283,5 +355,15 @@ button[type="submit"]:hover {
 
 .link-button:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .login-box {
+    border-radius: 18px;
+  }
+
+  h1 {
+    font-size: 27px;
+  }
 }
 </style>
