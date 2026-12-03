@@ -185,24 +185,12 @@
         </nav>
 
 
-        <!-- REFERENCIA DE COLORES -->
+        <!-- REFERENCIA DE FERIADOS -->
         <div class="referencia">
-
           <div>
-            <span class="color naranja"></span>
-            Muchas personas citadas
+            <span class="color feriado"></span>
+            Feriado
           </div>
-
-          <div>
-            <span class="color azul"></span>
-            Pocas personas citadas
-          </div>
-
-          <div>
-            <span class="color verde"></span>
-            No hay personas citadas
-          </div>
-
         </div>
 
       </aside>
@@ -217,7 +205,32 @@
           class="calendario"
         >
 
-          <h1>MARZO</h1>
+          <div class="calendario-encabezado">
+            <button
+              type="button"
+              class="mes-navegacion"
+              aria-label="Mes anterior"
+              @click="cambiarMes(-1)"
+            >
+              ‹
+            </button>
+            <h1>{{ tituloCalendario }}</h1>
+            <button
+              type="button"
+              class="mes-navegacion"
+              aria-label="Mes siguiente"
+              @click="cambiarMes(1)"
+            >
+              ›
+            </button>
+          </div>
+
+          <p v-if="cargandoFeriados" class="estado-feriados">
+            Cargando feriados...
+          </p>
+          <p v-else-if="errorFeriados" class="error-feriados">
+            {{ errorFeriados }}
+          </p>
 
           <div class="tabla-calendario">
 
@@ -225,28 +238,34 @@
 
             <div
               v-for="dia in dias"
-              :key="dia"
+              :key="dia.codigo"
               class="cabecera-calendario"
             >
-              {{ dia }}
+              {{ dia.etiqueta }}
             </div>
 
 
             <template
-              v-for="semana in semanas"
-              :key="semana"
+              v-for="semana in semanasCalendario"
+              :key="semana.numero"
             >
 
               <div class="semana">
-                Semana {{ semana }}
+                Semana {{ semana.numero }}
               </div>
 
               <div
-                v-for="dia in dias"
-                :key="dia"
+                v-for="dia in semana.dias"
+                :key="dia.codigo"
                 class="celda"
-                :class="colorCelda(semana, dia)"
+                :class="{
+                  'celda-vacia': !dia.numero,
+                  'celda-hoy': esHoy(dia.numero),
+                  'celda-feriado': esFeriado(dia.fecha)
+                }"
+                :title="nombreFeriado(dia.fecha)"
               >
+                <span v-if="dia.numero">{{ dia.numero }}</span>
               </div>
 
             </template>
@@ -309,7 +328,7 @@
 
             <button
               class="boton-tutoria"
-              @click="mostrarEnviar = true"
+              @click="abrirEnviarTutoria"
             >
               ✉ Enviar Tutoría
             </button>
@@ -349,8 +368,16 @@
 
         <EnviarTutoria
           :estudiantes="estudiantesFiltrados"
+          :guardando="guardandoTutoria"
           @guardar="guardarTutoria"
         />
+        <p
+          v-if="errorGuardarTutoria"
+          class="error-tutoria-guardar"
+          role="alert"
+        >
+          {{ errorGuardarTutoria }}
+        </p>
 
       </div>
 
@@ -504,8 +531,15 @@ import ListasDeEstudiantes from "./ListasDeEstudiantes.vue";
 import ESTUDIANTES from "../data/estudiantes";
 import EnviarTutoria from "./EnviarTutoria.vue";
 import { crearTutoria, listarTutorias } from "../services/tutorias";
+import { listarFeriados } from "../services/feriados";
 import { supabaseConfigurado } from "../lib/supabase";
 import { cerrarSesion as cerrarSesionSupabase, guardarPerfil as guardarPerfilSupabase, obtenerPerfilActual } from "../services/auth";
+
+const feriadosCordoba = {
+  2026: [
+    { fecha: "2026-11-10", nombre: "Feriado en Córdoba y CABA" }
+  ]
+};
 
 export default {
 
@@ -526,6 +560,8 @@ export default {
       vista: "calendario",
 
       mostrarEnviar: false,
+      guardandoTutoria: false,
+      errorGuardarTutoria: "",
       mostrarPerfil: false,
       mostrarEditorPerfil: false,
       mostrarSidebar: true,
@@ -534,6 +570,10 @@ export default {
       cargandoTutorias: false,
       errorTutorias: "",
       origenTutorias: "local",
+      feriados: [],
+      feriadosPorAnio: {},
+      cargandoFeriados: false,
+      errorFeriados: "",
 
       perfil: {
         nombre: "",
@@ -553,15 +593,15 @@ export default {
         { valor: "historia", nombre: "Historia" }
       ],
 
-      dias: [
-        "LUN",
-        "MAR",
-        "MIÉ",
-        "JUE",
-        "VIE"
-      ],
+      fechaCalendario: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
 
-      semanas: [1, 2, 3, 4]
+      dias: [
+        { codigo: "LUN", etiqueta: "LUN" },
+        { codigo: "MAR", etiqueta: "MAR" },
+        { codigo: "MIÉ", etiqueta: "MIÉ" },
+        { codigo: "JUE", etiqueta: "JUE" },
+        { codigo: "VIE", etiqueta: "VIE" }
+      ]
 
     };
   },
@@ -594,10 +634,45 @@ export default {
       }
     }
 
-    await this.cargarTutorias();
+    await Promise.all([
+      this.cargarTutorias(),
+      this.cargarFeriados()
+    ]);
   },
 
   computed: {
+
+    tituloCalendario() {
+      return this.fechaCalendario.toLocaleDateString("es-AR", {
+        month: "long",
+        year: "numeric"
+      });
+    },
+
+    semanasCalendario() {
+      const anio = this.fechaCalendario.getFullYear();
+      const mes = this.fechaCalendario.getMonth();
+      const primerDia = new Date(anio, mes, 1);
+      const desplazamiento = (primerDia.getDay() + 6) % 7;
+      const cantidadDias = new Date(anio, mes + 1, 0).getDate();
+      const cantidadSemanas = Math.ceil((desplazamiento + cantidadDias) / 7);
+
+      return Array.from({ length: cantidadSemanas }, (_, indiceSemana) => ({
+        numero: indiceSemana + 1,
+        dias: this.dias.map((dia, indiceDia) => {
+          const numero = indiceSemana * 7 + indiceDia - desplazamiento + 1;
+          const fechaValida = numero >= 1 && numero <= cantidadDias;
+
+          return {
+            codigo: dia.codigo,
+            numero: fechaValida ? numero : null,
+            fecha: fechaValida
+              ? `${anio}-${String(mes + 1).padStart(2, "0")}-${String(numero).padStart(2, "0")}`
+              : null
+          };
+        })
+      }));
+    },
 
     nombreCompleto() {
       const nombre = [this.perfil.nombre, this.perfil.apellido]
@@ -657,6 +732,77 @@ export default {
 
   methods: {
 
+    cambiarMes(cantidad) {
+      const anioAnterior = this.fechaCalendario.getFullYear();
+      this.fechaCalendario = new Date(
+        this.fechaCalendario.getFullYear(),
+        this.fechaCalendario.getMonth() + cantidad,
+        1
+      );
+
+      const anio = this.fechaCalendario.getFullYear();
+      if (anio !== anioAnterior) {
+        this.feriados = this.feriadosPorAnio[anio] || [];
+        this.cargarFeriados(anio);
+      }
+    },
+
+    async cargarFeriados(anio = this.fechaCalendario.getFullYear()) {
+      if (this.feriadosPorAnio[anio]) {
+        if (anio === this.fechaCalendario.getFullYear()) {
+          this.feriados = this.feriadosPorAnio[anio];
+          this.errorFeriados = "";
+          this.cargandoFeriados = false;
+        }
+        return;
+      }
+
+      this.cargandoFeriados = true;
+      this.errorFeriados = "";
+
+      try {
+        const feriadosNacionales = await listarFeriados(anio);
+        const feriados = [
+          ...feriadosNacionales,
+          ...(feriadosCordoba[anio] || [])
+        ];
+        this.feriadosPorAnio[anio] = feriados;
+
+        if (anio === this.fechaCalendario.getFullYear()) {
+          this.feriados = feriados;
+        }
+      } catch (error) {
+        console.error("No se pudieron cargar los feriados:", error);
+        if (anio === this.fechaCalendario.getFullYear()) {
+          this.feriados = [];
+          this.errorFeriados = "No se pudieron cargar los feriados. Revisá la conexión.";
+        }
+      } finally {
+        if (anio === this.fechaCalendario.getFullYear()) {
+          this.cargandoFeriados = false;
+        }
+      }
+    },
+
+    nombreFeriado(fecha) {
+      return this.feriados.find(feriado => feriado.fecha === fecha)?.nombre || "";
+    },
+
+    esFeriado(fecha) {
+      return Boolean(fecha && this.nombreFeriado(fecha));
+    },
+
+    esHoy(numero) {
+      if (!numero) {
+        return false;
+      }
+
+      const hoy = new Date();
+      return hoy.getFullYear() === this.fechaCalendario.getFullYear() &&
+        hoy.getMonth() === this.fechaCalendario.getMonth() &&
+        hoy.getDate() === numero;
+    },
+
     alternarSidebar() {
       this.mostrarSidebar = !this.mostrarSidebar;
     },
@@ -688,19 +834,39 @@ export default {
     },
 
     async guardarTutoria(tutoria) {
-      this.errorTutorias = "";
+      this.errorGuardarTutoria = "";
+      this.guardandoTutoria = true;
 
-      const resultado = await crearTutoria(tutoria);
+      try {
+        const resultado = await crearTutoria(tutoria);
 
-      if (resultado.error) {
-        this.errorTutorias = "No se pudo guardar la tutoría.";
-        return;
+        if (resultado.error) {
+          throw resultado.error;
+        }
+
+        if (!resultado.data) {
+          throw new Error("El servidor no devolvió la tutoría guardada.");
+        }
+
+        this.tutorias.push(resultado.data);
+        this.origenTutorias = resultado.origen;
+        this.mostrarEnviar = false;
+        alert("Tutoría guardada correctamente.");
+      } catch (error) {
+        console.error("No se pudo guardar la tutoría:", error);
+        const detalle = error?.message || error?.details;
+        this.errorGuardarTutoria = detalle
+          ? `No se pudo guardar la tutoría: ${detalle}`
+          : "No se pudo guardar la tutoría. Revisá la conexión e intentá de nuevo.";
+      } finally {
+        this.guardandoTutoria = false;
       }
 
-      this.tutorias.push(resultado.data);
-      this.origenTutorias = resultado.origen;
-      this.mostrarEnviar = false;
-      alert("Tutoría guardada correctamente.");
+    },
+
+    abrirEnviarTutoria() {
+      this.errorGuardarTutoria = "";
+      this.mostrarEnviar = true;
     },
 
     abrirEditorPerfil() {
@@ -797,26 +963,6 @@ export default {
       localStorage.removeItem("usuarioActual");
       this.$router.push("/login");
     },
-
-    colorCelda(semana, dia) {
-      const cantidad = this.tutorias.filter(tutoria =>
-        String(tutoria.dia || "").toUpperCase() === dia
-      ).length;
-
-      if (cantidad >= 3) {
-        return "naranja";
-      }
-
-      if (cantidad >= 1) {
-        return "azul";
-      }
-
-      if (semana === 4 && dia === "MAR") {
-        return "verde";
-      }
-
-      return "";
-    }
 
   }
 
@@ -1263,16 +1409,8 @@ export default {
   border: 1px solid #555;
 }
 
-.color.naranja {
-  background: #ffd9bd;
-}
-
-.color.azul {
+.color.feriado {
   background: #ccd9f5;
-}
-
-.color.verde {
-  background: #c9e9d0;
 }
 
 
@@ -1290,11 +1428,53 @@ export default {
 /* CALENDARIO */
 
 .calendario h1 {
+  flex: 1;
   text-align: center;
 
   font-size: 24px;
+  font-weight: 700;
+  text-transform: capitalize;
 
-  margin: 0 0 20px;
+  margin: 0;
+}
+
+.calendario-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.estado-feriados,
+.error-feriados {
+  margin: -8px 0 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.error-feriados {
+  color: #dc2626;
+}
+
+.mes-navegacion {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #dce2ed;
+  border-radius: 9px;
+  background: white;
+  color: #4f46e5;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mes-navegacion:hover {
+  background: #eef2ff;
+}
+
+.mes-navegacion:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, .25);
+  outline-offset: 2px;
 }
 
 .tabla-calendario {
@@ -1325,16 +1505,26 @@ export default {
   font-size: 13px;
 }
 
-.celda.naranja {
-  background: #ffd9bd;
+.celda {
+  background: white;
+  color: #34415b;
+  font-weight: 650;
 }
 
-.celda.azul {
+.celda-vacia {
+  background: white;
+}
+
+.celda-hoy {
+  outline: 2px solid #4f46e5;
+  outline-offset: -3px;
+  font-weight: 800;
+}
+
+.celda-feriado {
   background: #ccd9f5;
-}
-
-.celda.verde {
-  background: #c9e9d0;
+  color: #23395d;
+  font-weight: 800;
 }
 
 
@@ -1433,6 +1623,16 @@ export default {
 
 .sin-tutorias {
   padding: 20px 0 0;
+}
+
+.error-tutoria-guardar {
+  margin: 0 25px 20px;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
 }
 
 .titulo-seccion {

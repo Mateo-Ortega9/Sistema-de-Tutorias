@@ -42,7 +42,11 @@
           💬 WhatsApp
         </a>
 
-        <div class="agenda-fields" @click.stop>
+        <form
+          class="agenda-fields"
+          @click.stop
+          @submit.prevent="guardarTutoria(estudiante)"
+        >
           <label>
             Día
             <select v-model="dia">
@@ -59,14 +63,18 @@
             <input v-model="horario" type="time" />
           </label>
 
+          <p v-if="errorHorario" class="error-horario" role="alert">
+            {{ errorHorario }}
+          </p>
+
           <button
-            type="button"
+            type="submit"
             class="guardar-tutoria"
-            @click="guardarTutoria(estudiante)"
+            :disabled="guardando"
           >
-            Guardar tutoría
+            {{ guardando ? "Guardando..." : "Guardar tutoría" }}
           </button>
-        </div>
+        </form>
       </div>
 
     </div>
@@ -89,6 +97,10 @@ export default {
     estudiantes: {
       type: Array,
       default: () => []
+    },
+    guardando: {
+      type: Boolean,
+      default: false
     }
 
   },
@@ -98,7 +110,8 @@ export default {
     return {
       seleccionado: null,
       dia: "LUN",
-      horario: ""
+      horario: "",
+      errorHorario: ""
     }
 
   },
@@ -118,19 +131,22 @@ export default {
     seleccionar(id) {
       if (this.seleccionado === id) {
         this.seleccionado = null;
+        this.errorHorario = "";
       } else {
         this.seleccionado = id;
         this.dia = "LUN";
         this.horario = "";
+        this.errorHorario = "";
       }
     },
 
     guardarTutoria(estudiante) {
       if (!this.horario) {
-        alert("Elegí un horario para la tutoría.");
+        this.errorHorario = "Elegí un horario para la tutoría.";
         return;
       }
 
+      this.errorHorario = "";
       this.$emit("guardar", {
         materia: estudiante.materia,
         curso: estudiante.curso,
@@ -220,6 +236,13 @@ export default {
   width: 100%;
 }
 
+.error-horario {
+  width: 100%;
+  margin: 0;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
 .agenda-fields label {
   display: flex;
   flex-direction: column;
@@ -247,6 +270,11 @@ export default {
 
 .guardar-tutoria:hover {
   background: #3730a3;
+}
+
+.guardar-tutoria:disabled {
+  cursor: wait;
+  opacity: .7;
 }
 
 .vacio {

@@ -176,88 +176,117 @@ const irRecuperar = () => router.push("/recuperar");
 <style scoped>
 .login-container {
   min-height: 100vh;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f2f4f7;
-  padding: 20px;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at 12% 10%, rgba(129, 140, 248, .18), transparent 38%),
+    radial-gradient(ellipse at 90% 92%, rgba(56, 189, 248, .14), transparent 36%),
+    #f4f6fb;
 }
 
 .login-box {
   width: 100%;
-  max-width: 400px;
-  background: white;
-  padding: 35px;
-  border-radius: 15px;
-  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+  max-width: 440px;
+  padding: 42px;
+  border: 1px solid rgba(226, 232, 240, .9);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 24px 70px rgba(30, 41, 81, .14);
 }
 
 h1 {
   text-align: center;
-  margin: 0 0 8px;
-  color: #222;
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: clamp(28px, 5vw, 34px);
+  font-weight: 800;
+  letter-spacing: -.04em;
 }
 
 .subtitle {
   text-align: center;
-  color: #777;
-  margin-bottom: 30px;
+  color: #68738a;
+  margin: 0 0 30px;
+  font-size: 15px;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .input-group label {
-  margin-bottom: 7px;
-  font-weight: bold;
-  color: #333;
+  margin-bottom: 8px;
+  color: #34415b;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .input-group input,
 .input-group select {
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #dce2ed;
+  border-radius: 10px;
+  color: #172033;
   font-size: 15px;
   outline: none;
-  box-sizing: border-box;
   background: white;
+  transition: border-color .2s, box-shadow .2s;
 }
 
 .input-group input:focus,
 .input-group select:focus {
-  border-color: #4f46e5;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, .13);
+}
+
+.input-group input::placeholder {
+  color: #98a2b3;
 }
 
 button[type="submit"] {
   width: 100%;
-  padding: 13px;
+  min-height: 50px;
+  margin-top: 4px;
   border: none;
-  border-radius: 8px;
-  background: #4f46e5;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
   color: white;
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 750;
   cursor: pointer;
+  box-shadow: 0 9px 18px rgba(79, 70, 229, .2);
+  transition: transform .2s, box-shadow .2s, background .2s;
 }
 
 button[type="submit"]:hover {
-  background: #3730a3;
+  background: linear-gradient(135deg, #5558e8, #4338ca);
+  box-shadow: 0 12px 22px rgba(79, 70, 229, .27);
+  transform: translateY(-1px);
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, .35);
+  outline-offset: 3px;
 }
 
 /* Recuperar contraseña */
 
 .forgot-button {
   display: block;
-  margin: 18px auto 0;
+  margin: 20px auto 0;
   border: none;
   background: none;
-  color: #4f46e5;
+  color: #5146ce;
   cursor: pointer;
   font-size: 14px;
+  font-weight: 650;
 }
 
 .forgot-button:hover {
@@ -268,20 +297,33 @@ button[type="submit"]:hover {
 
 .register-text {
   text-align: center;
-  margin-top: 20px;
-  color: #666;
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f5;
+  color: #68738a;
 }
 
 .link-button {
   border: none;
   background: none;
-  color: #4f46e5;
-  font-weight: bold;
+  color: #5146ce;
+  font-weight: 750;
   cursor: pointer;
   font-size: inherit;
 }
 
 .link-button:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .login-container {
+    padding: 20px 14px;
+  }
+
+  .login-box {
+    padding: 32px 24px;
+    border-radius: 18px;
+  }
 }
 </style>
