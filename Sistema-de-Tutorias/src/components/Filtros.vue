@@ -505,7 +505,7 @@ import ESTUDIANTES from "../data/estudiantes";
 import EnviarTutoria from "./EnviarTutoria.vue";
 import { crearTutoria, listarTutorias } from "../services/tutorias";
 import { supabaseConfigurado } from "../lib/supabase";
-import { cerrarSesion as cerrarSesionSupabase, guardarPerfil as guardarPerfilSupabase, obtenerPerfilActual } from "../services/auth";
+import { cerrarSesion as cerrarSesionSupabase, guardarPerfil as guardarPerfilSupabase, obtenerPerfilActual, subirFotoPerfil } from "../services/auth";
 
 export default {
 
@@ -708,7 +708,7 @@ export default {
       this.mostrarEditorPerfil = true;
     },
 
-    seleccionarFoto(evento) {
+    async seleccionarFoto(evento) {
       const archivo = evento.target.files?.[0];
 
       if (!archivo) {
@@ -721,13 +721,21 @@ export default {
         return;
       }
 
-      const lector = new FileReader();
-
-      lector.onload = () => {
-        this.perfil.foto = lector.result;
-      };
-
-      lector.readAsDataURL(archivo);
+      try {
+        if (supabaseConfigurado) {
+          this.perfil.foto = await subirFotoPerfil(archivo);
+        } else {
+          const lector = new FileReader();
+          lector.onload = () => {
+            this.perfil.foto = lector.result;
+          };
+          lector.readAsDataURL(archivo);
+        }
+      } catch (error) {
+        console.error(error);
+        alert(error.message || "No se pudo subir la foto.");
+        evento.target.value = "";
+      }
     },
 
     async guardarPerfil() {
