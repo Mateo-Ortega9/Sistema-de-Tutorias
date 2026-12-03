@@ -180,3 +180,46 @@ using (
 
 create index if not exists agenda_fecha_hora_idx
   on public.agenda (fecha, hora);
+
+
+-- Storage para fotos de perfil.
+insert into storage.buckets (id, name, public)
+values ('fotos-perfil', 'fotos-perfil', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "fotos_perfil_select_publico" on storage.objects;
+create policy "fotos_perfil_select_publico"
+on storage.objects for select
+to public
+using (bucket_id = 'fotos-perfil');
+
+drop policy if exists "fotos_perfil_insert_propias" on storage.objects;
+create policy "fotos_perfil_insert_propias"
+on storage.objects for insert
+to authenticated
+with check (
+  bucket_id = 'fotos-perfil'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+drop policy if exists "fotos_perfil_update_propias" on storage.objects;
+create policy "fotos_perfil_update_propias"
+on storage.objects for update
+to authenticated
+using (
+  bucket_id = 'fotos-perfil'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+)
+with check (
+  bucket_id = 'fotos-perfil'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+drop policy if exists "fotos_perfil_delete_propias" on storage.objects;
+create policy "fotos_perfil_delete_propias"
+on storage.objects for delete
+to authenticated
+using (
+  bucket_id = 'fotos-perfil'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
