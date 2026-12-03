@@ -18,15 +18,11 @@ body,
 #app {
   margin: 0;
   padding: 0;
-  min-height: 100vh;
+  min-height: 100%;
 }
 
 body {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Arial, sans-serif;
   background: #f4f6f8;
-}
-
-#app {
-  width: 100%;
 }
 </style>

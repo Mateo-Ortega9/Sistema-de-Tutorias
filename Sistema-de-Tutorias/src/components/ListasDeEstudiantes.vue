@@ -157,31 +157,27 @@ export default {
 
   background: white;
 
-  border: 1px solid #e1e7f0;
+  border: 1px solid #ddd;
 
-  border-radius: 14px;
+  border-radius: 12px;
 
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .cabecera {
-  padding: 19px 22px;
+  padding: 20px;
 
-  border-bottom: 1px solid #edf0f5;
-  background: #fff;
+  border-bottom: 1px solid #eee;
 }
 
 .cabecera h3 {
   margin: 0;
-  color: #172033;
-  font-size: 17px;
 }
 
 .cabecera p {
   margin: 5px 0 0;
 
-  color: #64748b;
+  color: #777;
 
   font-size: 13px;
 }
@@ -194,18 +190,9 @@ export default {
 
   gap: 15px;
 
-  padding: 15px 22px;
+  padding: 16px 20px;
 
-  border-bottom: 1px solid #f0f2f6;
-  transition: background 0.18s ease;
-}
-
-.estudiante:last-of-type {
-  border-bottom: 0;
-}
-
-.estudiante:hover {
-  background: #f8faff;
+  border-bottom: 1px solid #eee;
 }
 
 
@@ -216,8 +203,7 @@ export default {
 
   border-radius: 50%;
 
-  background: #eef2ff;
-  color: #4f46e5;
+  background: #e8e8e8;
 
   display: flex;
 
@@ -236,12 +222,11 @@ export default {
 
   gap: 5px;
 
-  min-width: 0;
-  flex: 1;
+  width: 230px;
 }
 
 .datos span {
-  color: #64748b;
+  color: #777;
 
   font-size: 13px;
 }
@@ -254,15 +239,11 @@ export default {
 
   flex-direction: column;
 
-  gap: 6px;
+  gap: 5px;
 
-  color: #64748b;
+  color: #666;
 
   font-size: 12px;
-}
-
-.contacto span {
-  overflow-wrap: anywhere;
 }
 
 
@@ -271,20 +252,7 @@ export default {
 
   text-align: center;
 
-  color: #64748b;
-}
-
-@media (max-width: 650px) {
-  .estudiante {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    padding: 15px 18px;
-  }
-
-  .contacto {
-    flex-basis: calc(100% - 57px);
-    margin-left: 57px;
-  }
+  color: #777;
 }
 
 </style>

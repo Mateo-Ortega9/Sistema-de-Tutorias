@@ -28,13 +28,10 @@
         class="acciones"
       >
         <a
-          :href="enlaceGmail(estudiante.email)"
-          :aria-label="'Redactar correo en Gmail para ' + estudiante.email"
-          target="_blank"
-          rel="noopener noreferrer"
+          :href="'mailto:' + estudiante.email"
           @click.stop
         >
-          📧 Abrir Gmail
+          📧 Mail
         </a>
 
         <a
@@ -128,10 +125,6 @@ export default {
       }
     },
 
-    enlaceGmail(email) {
-      return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email || "")}`;
-    },
-
     guardarTutoria(estudiante) {
       if (!this.horario) {
         alert("Elegí un horario para la tutoría.");
@@ -157,180 +150,109 @@ export default {
 <style scoped>
 
 .enviar {
-  width: 100%;
+  width: 90%;
   max-width: 900px;
-  margin: 0 auto;
+  margin: 25px auto;
   background: white;
-  border: 1px solid #e1e7f0;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
 
 .titulo {
-  padding: 22px 24px;
-  border-bottom: 1px solid #e9edf4;
-  background: linear-gradient(135deg, #fff, #f8faff);
+  padding: 18px 20px;
+  border-bottom: 1px solid #ddd;
 }
 
 .titulo h2 {
   margin: 0;
-  color: #172033;
-  font-size: 21px;
-  letter-spacing: -0.02em;
 }
 
 .titulo p {
-  margin: 5px 0 0;
-  color: #64748b;
-  font-size: 14px;
+  margin-bottom: 0;
+  color: #777;
 }
 
 .estudiante {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 17px 24px;
-  border-bottom: 1px solid #eef1f6;
+  padding: 15px 20px;
+  border-bottom: 1px solid #eee;
   cursor: pointer;
-  transition: background 0.18s ease;
 }
 
 .estudiante:hover {
-  background: #f8faff;
+  background: #f7f7f7;
 }
 
 .estudiante.seleccionado {
-  background: #f5f7ff;
+  background: #f1f1f1;
 }
 
 .estudiante strong {
   display: block;
-  color: #1e293b;
 }
 
 .estudiante small {
-  display: block;
-  margin-top: 4px;
-  color: #64748b;
+  color: #777;
 }
 
 .acciones {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  align-items: center;
+  display: flex;
   gap: 10px;
-  flex: 1 0 100%;
-  padding-left: 12px;
 }
 
 .acciones a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 8px 13px;
-  border: 1px solid #dbe2ed;
-  border-radius: 9px;
+  padding: 8px 12px;
+  border: 1px solid #bbb;
+  border-radius: 5px;
   text-decoration: none;
-  color: #334155;
+  color: #222;
   background: white;
-  font-size: 13px;
-  font-weight: 650;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-}
-
-.acciones a:hover {
-  border-color: #c7d2fe;
-  background: #eef2ff;
-  color: #4338ca;
-  transform: translateY(-1px);
 }
 
 .agenda-fields {
   display: flex;
   align-items: end;
   flex-wrap: wrap;
-  gap: 12px;
-  grid-column: 1 / -1;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 10px;
   width: 100%;
-  padding: 14px;
-  border: 1px solid #e8ecf4;
-  border-radius: 11px;
-  background: #fbfcfe;
 }
 
 .agenda-fields label {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  color: #475569;
-  font-size: 12px;
-  font-weight: 650;
+  gap: 3px;
+  color: #666;
+  font-size: 11px;
 }
 
 .agenda-fields select,
 .agenda-fields input {
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 1px solid #dbe2ed;
-  border-radius: 8px;
+  padding: 7px;
+  border: 1px solid #bbb;
+  border-radius: 5px;
   background: white;
-  color: #334155;
-  font: inherit;
 }
 
 .guardar-tutoria {
-  min-height: 38px;
-  padding: 9px 14px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 5px;
   background: #4f46e5;
   color: white;
-  font-weight: 700;
   cursor: pointer;
-  transition: background 0.18s ease, transform 0.18s ease;
 }
 
 .guardar-tutoria:hover {
-  background: #4338ca;
-  transform: translateY(-1px);
+  background: #3730a3;
 }
 
 .vacio {
-  margin: 0;
-  padding: 34px 20px;
+  padding: 25px;
   text-align: center;
-  color: #64748b;
-}
-
-@media (max-width: 540px) {
-  .titulo {
-    padding: 20px;
-  }
-
-  .estudiante {
-    padding: 16px 18px;
-  }
-
-  .acciones {
-    padding-left: 0;
-  }
-
-  .agenda-fields {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .agenda-fields label,
-  .agenda-fields select,
-  .agenda-fields input,
-  .guardar-tutoria {
-    width: 100%;
-  }
+  color: #777;
 }
 
 </style>
