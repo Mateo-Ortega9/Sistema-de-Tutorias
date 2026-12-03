@@ -12,7 +12,7 @@
         Registrate en el sistema de tutorías PROA
       </p>
 
-      <form @submit.prevent="registrarse">
+      <form novalidate @submit.prevent="registrarse">
 
         <!-- NOMBRE -->
         <div class="input-group">
