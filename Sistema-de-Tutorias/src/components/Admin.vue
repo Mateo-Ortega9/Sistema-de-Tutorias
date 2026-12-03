@@ -556,16 +556,9 @@
 
 <script setup>
 import { cerrarSesion as cerrarSesionSupabase } from "../services/auth";
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import ESTUDIANTES from "../data/estudiantes";
-import { supabaseConfigurado } from "../lib/supabase";
-import {
-  crearEventoAgenda,
-  eliminarEventoAgenda,
-  listarAgendaAdmin,
-  listarPerfilesAdmin
-} from "../services/administracion";
 
 const router = useRouter();
 const usuarioActual = JSON.parse(localStorage.getItem("usuarioActual") || "null");
@@ -749,71 +742,26 @@ const diaEvento = fecha =>
 const mesEvento = fecha =>
   new Date(`${fecha}T12:00:00`).toLocaleDateString("es-AR", { month: "short" });
 
-const agregarEvento = async () => {
-  try {
-    if (supabaseConfigurado) {
-      const resultado = await crearEventoAgenda(nuevoEvento.value);
-      if (resultado.error) throw resultado.error;
-      agenda.value.push(resultado.data);
-    } else {
-      agenda.value.push({
-        id: Date.now(),
-        ...nuevoEvento.value
-      });
-      localStorage.setItem("agendaTutorias", JSON.stringify(agenda.value));
-    }
-
-    nuevoEvento.value = {
-      fecha: "",
-      hora: "",
-      materia: "matematica",
-      curso: "1° año",
-      estudiante: ""
-    };
-    alert("Evento agregado a la agenda.");
-  } catch (error) {
-    console.error(error);
-    alert(error.message || "No se pudo guardar el evento.");
-  }
+const agregarEvento = () => {
+  agenda.value.push({
+    id: Date.now(),
+    ...nuevoEvento.value
+  });
+  localStorage.setItem("agendaTutorias", JSON.stringify(agenda.value));
+  nuevoEvento.value = {
+    fecha: "",
+    hora: "",
+    materia: "matematica",
+    curso: "1° año",
+    estudiante: ""
+  };
+  alert("Evento agregado a la agenda.");
 };
 
-const eliminarEvento = async id => {
-  try {
-    if (supabaseConfigurado) {
-      const resultado = await eliminarEventoAgenda(id);
-      if (resultado.error) throw resultado.error;
-    } else {
-      localStorage.setItem(
-        "agendaTutorias",
-        JSON.stringify(agenda.value.filter(evento => evento.id !== id))
-      );
-    }
-
-    agenda.value = agenda.value.filter(evento => evento.id !== id);
-  } catch (error) {
-    console.error(error);
-    alert(error.message || "No se pudo eliminar el evento.");
-  }
+const eliminarEvento = id => {
+  agenda.value = agenda.value.filter(evento => evento.id !== id);
+  localStorage.setItem("agendaTutorias", JSON.stringify(agenda.value));
 };
-
-onMounted(async () => {
-  if (!supabaseConfigurado) return;
-
-  try {
-    const [perfilesResultado, agendaResultado] = await Promise.all([
-      listarPerfilesAdmin(),
-      listarAgendaAdmin()
-    ]);
-
-    if (perfilesResultado.error) throw perfilesResultado.error;
-    if (agendaResultado.error) throw agendaResultado.error;
-
-    usuarios.value = perfilesResultado.data;
-    agenda.value = agendaResultado.data;
-  } catch (error) {
-    console.error("No se pudieron cargar los datos de administración:", error);
-  }
-});
 
 const abrirNuevoUsuario = () => {
   nuevoUsuario.value = {

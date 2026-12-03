@@ -95,27 +95,6 @@ export const actualizarPassword = async password => {
   return data;
 };
 
-export const subirFotoPerfil = async archivo => {
-  const { data: usuario, error: errorUsuario } = await supabase.auth.getUser();
-  if (errorUsuario) throw errorUsuario;
-  if (!usuario.user) throw new Error("No hay una sesión activa.");
-
-  const extension = archivo.name.split(".").pop()?.toLowerCase() || "jpg";
-  const ruta = `${usuario.user.id}/${crypto.randomUUID()}.${extension}`;
-
-  const { error } = await supabase.storage
-    .from("fotos-perfil")
-    .upload(ruta, archivo, { upsert: true, contentType: archivo.type });
-
-  if (error) throw error;
-
-  const { data } = supabase.storage
-    .from("fotos-perfil")
-    .getPublicUrl(ruta);
-
-  return data.publicUrl;
-};
-
 export const guardarPerfil = async datos => {
   const { data: usuario, error: errorUsuario } = await supabase.auth.getUser();
   if (errorUsuario) throw errorUsuario;
