@@ -5,11 +5,6 @@ const STORAGE_KEY = "tutoriasPROA";
 const leerLocalmente = () =>
   JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-const guardarLocalmente = tutorias => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tutorias));
-  return tutorias;
-};
-
 export async function listarTutorias() {
   if (!supabaseConfigurado) {
     return {
@@ -32,20 +27,19 @@ export async function listarTutorias() {
 }
 
 export async function crearTutoria(tutoria) {
-  if (!supabaseConfigurado) {
-    const nuevas = [
-      ...leerLocalmente(),
-      { id: Date.now(), ...tutoria }
-    ];
-
-    return {
-      data: guardarLocalmente(nuevas).at(-1),
-      error: null,
-      origen: "local"
-    };
+  if (!supabaseConfigurado || !supabase) {
+    throw new Error(
+      "Supabase no está configurado. La tutoría no se guardó."
+    );
   }
 
-  const { data: usuarioActual } = await supabase.auth.getUser();
+  const { data: usuarioActual, error: errorUsuario } =
+    await supabase.auth.getUser();
+
+  if (errorUsuario) {
+    throw errorUsuario;
+  }
+
   const payload = usuarioActual.user
     ? { ...tutoria, creador_id: usuarioActual.user.id }
     : tutoria;
@@ -56,9 +50,16 @@ export async function crearTutoria(tutoria) {
     .select()
     .single();
 
+  if (error) {
+    throw error;
+  }
+
+  if (!data) {
+    throw new Error("Supabase no devolvió la tutoría guardada.");
+  }
+
   return {
     data,
-    error,
     origen: "supabase"
   };
 }

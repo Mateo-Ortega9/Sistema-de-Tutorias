@@ -67,6 +67,10 @@
             {{ errorHorario }}
           </p>
 
+          <p v-if="errorGuardar" class="error-guardar" role="alert">
+            {{ errorGuardar }}
+          </p>
+
           <button
             type="submit"
             class="guardar-tutoria"
@@ -101,6 +105,10 @@ export default {
     guardando: {
       type: Boolean,
       default: false
+    },
+    errorGuardar: {
+      type: String,
+      default: ""
     }
 
   },
@@ -241,6 +249,17 @@ export default {
   margin: 0;
   color: #b91c1c;
   font-size: 12px;
+}
+
+.error-guardar {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
 }
 
 .agenda-fields label {

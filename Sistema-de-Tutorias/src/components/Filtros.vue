@@ -369,15 +369,9 @@
         <EnviarTutoria
           :estudiantes="estudiantesFiltrados"
           :guardando="guardandoTutoria"
+          :error-guardar="errorGuardarTutoria"
           @guardar="guardarTutoria"
         />
-        <p
-          v-if="errorGuardarTutoria"
-          class="error-tutoria-guardar"
-          role="alert"
-        >
-          {{ errorGuardarTutoria }}
-        </p>
 
       </div>
 
@@ -840,12 +834,12 @@ export default {
       try {
         const resultado = await crearTutoria(tutoria);
 
-        if (resultado.error) {
-          throw resultado.error;
+        if (resultado.origen !== "supabase") {
+          throw new Error("La tutoría no se guardó en Supabase.");
         }
 
         if (!resultado.data) {
-          throw new Error("El servidor no devolvió la tutoría guardada.");
+          throw new Error("Supabase no devolvió la tutoría guardada.");
         }
 
         this.tutorias.push(resultado.data);
